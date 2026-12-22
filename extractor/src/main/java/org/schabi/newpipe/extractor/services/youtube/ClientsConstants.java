@@ -52,5 +52,6 @@ final class ClientsConstants {
     static final String IOS_PRODUCER_DEVICE_MODEL = "iPhone16,2";
     static final String IOS_PRODUCER_VERSION = "18.3.2.22D82";
     static final String IOS_PRODUCER_USER_AGENT =
-            "com.google.ios.youtubeproducer/0.147.945 (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)";
+            "com.google.ios.youtubeproducer/0.147.945"
+                    + " (iPhone16,2; U; CPU iOS 18_3_2 like Mac OS X;)";
 }

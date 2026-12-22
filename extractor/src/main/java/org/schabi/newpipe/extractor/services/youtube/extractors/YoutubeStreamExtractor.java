@@ -1208,30 +1208,41 @@ public class YoutubeStreamExtractor extends StreamExtractor {
             final String videoId = getId();
             final List<T> streamList = new ArrayList<>();
 
-            final List<Pair<JsonObject, Boolean>> streamingDataSources = new ArrayList<>();
             if (iosProducerStreamingData != null) {
-                streamingDataSources.add(new Pair<>(iosProducerStreamingData, false));
-            }
-            if (visionOsStreamingData != null) {
-                streamingDataSources.add(new Pair<>(visionOsStreamingData, false));
+                getStreamsFromStreamingDataKey(
+                        videoId,
+                        iosProducerStreamingData,
+                        streamingDataKey,
+                        itagTypeWanted,
+                        iosProducerCpn != null ? iosProducerCpn : visionOsCpn,
+                        null,
+                        false)
+                        .map(streamBuilderHelper)
+                        .forEachOrdered(stream -> {
+                            if (!Stream.containSimilarStream(stream, streamList)) {
+                                streamList.add(stream);
+                            }
+                        });
             }
 
-            streamingDataSources.stream()
-                    .flatMap(pair -> getStreamsFromStreamingDataKey(
-                            videoId,
-                            pair.getFirst(),
-                            streamingDataKey,
-                            itagTypeWanted,
-                            pair.getFirst() == iosProducerStreamingData && iosProducerCpn != null
-                                    ? iosProducerCpn : visionOsCpn,
-                            null,
-                            false))
-                    .map(streamBuilderHelper)
-                    .forEachOrdered(stream -> {
-                        if (!Stream.containSimilarStream(stream, streamList)) {
-                            streamList.add(stream);
-                        }
-                    });
+            if (streamList.isEmpty()
+                    && iosProducerStreamingData == null
+                    && visionOsStreamingData != null) {
+                getStreamsFromStreamingDataKey(
+                        videoId,
+                        visionOsStreamingData,
+                        streamingDataKey,
+                        itagTypeWanted,
+                        visionOsCpn,
+                        null,
+                        false)
+                        .map(streamBuilderHelper)
+                        .forEachOrdered(stream -> {
+                            if (!Stream.containSimilarStream(stream, streamList)) {
+                                streamList.add(stream);
+                            }
+                        });
+            }
 
             if (streamList.isEmpty()
                     && sabrConfig != null
